@@ -30,6 +30,7 @@ jobs:
 
     steps:
 
+
       - name: Install system dependencies
         run: |
           dnf -y install \
@@ -55,6 +56,7 @@ jobs:
             freetype-devel \
             harfbuzz-devel \
             fribidi-devel \
+            libuv-devel \
             pandoc \
             openblas-devel \
             openblas-serial \
@@ -71,6 +73,9 @@ jobs:
           gfortran --version
           rpm -qa | grep openblas
           ls -l /usr/lib64/libopenblas*
+          rpm -q libuv-devel
+          pkg-config --modversion libuv
+          pkg-config --cflags --libs libuv
 
       - name: Download R-devel
         run: |
