@@ -17,9 +17,16 @@ jobs:
     timeout-minutes: 120
 
     env:
-      OPENBLAS_NUM_THREADS: 1
-      OMP_NUM_THREADS: 1
-      R_KEEP_PKG_SOURCE: yes
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      R_KEEP_PKG_SOURCE: "yes"
+      RENV_CONFIG_AUTOLOADER_ENABLED: "FALSE"
+      R_PROFILE_USER: "/dev/null"
+      R_ENVIRON_USER: "/dev/null"
+      R_CRAN_WEB: "https://cran.r-project.org"
+      LANG: "C.UTF-8"
+      LC_ALL: "C.UTF-8"
+      _R_CHECK_CRAN_INCOMING_REMOTE_: "false"
 
     steps:
 
@@ -122,16 +129,42 @@ jobs:
             print(installed.packages()[,c("Package","Version")])
           '
 
+      - name: Verify final R environment
+        run: |
+          Rscript --vanilla -e '
+            print(R.version.string)
+            print(Sys.getlocale())
+            print(l10n_info())
+            print(extSoftVersion())
+            print(La_library())
+            print(La_version())
+            print(sessionInfo())
+            print(.libPaths())
+            print(getOption("repos"))
+            print(RNGkind())
+
+            cat("renv loaded:", "renv" %in% loadedNamespaces(), "\n")
+
+            b <- extSoftVersion()[["BLAS"]]
+
+            stopifnot(
+              length(b) == 1L,
+              !is.na(b),
+              grepl("openblas", b, ignore.case = TRUE)
+            )
+
+            stopifnot(l10n_info()[["UTF-8"]])
+          '
+
       - name: Build NeEDS4BigData
         run: |
           R CMD build .
 
-      - name: Run CRAN package check
+      - name: Run OpenBLAS package check
         run: |
           R CMD check \
-            --as-cran \
-            --no-stop-on-test-error \
-            NeEDS4BigData_*.tar.gz
+          --no-stop-on-test-error \
+          NeEDS4BigData_*.tar.gz
 
       - name: Upload check results
         if: always()
