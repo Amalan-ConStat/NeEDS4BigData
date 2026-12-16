@@ -1,0 +1,144 @@
+
+name: CRAN OpenBLAS Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  openblas-check:
+    runs-on: ubuntu-latest
+
+    container:
+      image: fedora:44
+
+    timeout-minutes: 120
+
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+      R_KEEP_PKG_SOURCE: yes
+
+    steps:
+
+      - name: Install system dependencies
+        run: |
+          dnf -y install \
+            git curl wget tar gzip bzip2 xz \
+            gcc gcc-c++ gcc-gfortran \
+            make cmake which findutils diffutils \
+            perl patch file pkgconf-pkg-config \
+            readline-devel \
+            zlib-devel \
+            bzip2-devel \
+            xz-devel \
+            pcre2-devel \
+            libcurl-devel \
+            openssl-devel \
+            libxml2-devel \
+            libicu-devel \
+            libpng-devel \
+            libjpeg-turbo-devel \
+            libtiff-devel \
+            cairo-devel \
+            pango-devel \
+            fontconfig-devel \
+            freetype-devel \
+            openblas-devel \
+            openblas-serial \
+            texlive-scheme-basic
+
+      - name: Checkout NeEDS4BigData
+        uses: actions/checkout@v4
+
+      - name: Verify system configuration
+        run: |
+          cat /etc/os-release
+          uname -a
+          gcc --version
+          gfortran --version
+          rpm -qa | grep openblas
+          ls -l /usr/lib64/libopenblas*
+
+      - name: Download R-devel
+        run: |
+          mkdir -p /tmp/R-source
+          curl -fL --retry 3 \
+            https://cran.r-project.org/src/base-prerelease/R-devel.tar.gz \
+            -o /tmp/R-devel.tar.gz
+          tar -xzf /tmp/R-devel.tar.gz \
+            -C /tmp/R-source \
+            --strip-components=1
+
+      - name: Configure R-devel with OpenBLAS
+        working-directory: /tmp/R-source
+        run: |
+          ./configure \
+            --prefix=/opt/R-devel \
+            --enable-R-shlib \
+            --with-blas="-lopenblas" \
+            --with-lapack \
+            --with-x=no \
+            --with-recommended-packages=yes
+
+      - name: Compile and install R-devel
+        working-directory: /tmp/R-source
+        run: |
+          make -j2
+          make install
+          echo "/opt/R-devel/bin" >> "$GITHUB_PATH"
+
+      - name: Verify R and OpenBLAS
+        run: |
+          R --version
+          Rscript -e 'sessionInfo()'
+          Rscript -e 'print(extSoftVersion())'
+          Rscript -e 'print(La_library())'
+          Rscript -e 'print(La_version())'
+          Rscript -e 'print(RNGkind())'
+          Rscript -e 'b <- extSoftVersion()[["BLAS"]]; stopifnot(length(b) == 1L, !is.na(b), grepl("openblas", b, ignore.case = TRUE))'
+
+      - name: Install R package dependencies
+        run: |
+          Rscript -e '
+            options(
+              repos = c(CRAN = "https://cloud.r-project.org"),
+              Ncpus = 2,
+              timeout = 600
+            )
+            install.packages("remotes")
+            remotes::install_deps(
+              pkgdir = ".",
+              dependencies = TRUE,
+              upgrade = "never"
+            )
+          '
+
+      - name: Record installed R packages
+        run: |
+          Rscript -e '
+            print(installed.packages()[,c("Package","Version")])
+          '
+
+      - name: Build NeEDS4BigData
+        run: |
+          R CMD build .
+
+      - name: Run CRAN package check
+        run: |
+          R CMD check \
+            --as-cran \
+            --no-stop-on-test-error \
+            NeEDS4BigData_*.tar.gz
+
+      - name: Upload check results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeEDS4BigData-OpenBLAS-Results
+          path: |
+            NeEDS4BigData.Rcheck/
+            NeEDS4BigData_*.tar.gz
+          if-no-files-found: warn

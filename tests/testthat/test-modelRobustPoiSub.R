@@ -1,3 +1,5 @@
+set.seed(123)
+
 indexes<-1:ceiling(nrow(One_million_songs)*0.5)
 Original_Data<-One_million_songs[indexes,]
 colnames(Original_Data)<-c("Y",paste0("X",1:ncol(Original_Data[,-1])))
@@ -25,17 +27,19 @@ for (i in 1:No_of_Variables)
     term_no <- term_no+1
   }
 }
-All_Models<-All_Models[c(1,27:32)]
+All_Models <- All_Models[c(1,2,7,17,27,31,32)]
 names(All_Models)<-paste0("Model_",1:length(All_Models))
-r0<-300; rf<-rep(100*c(6,9,12),5)
+r0<-500; rf<-rep(100*c(10,15,20),3)
 
 modelRobustPoiSub(r0 = r0, rf = rf,
                   Y = as.matrix(Original_Data[,colnames(Original_Data) %in% c("Y")]),
                   X = as.matrix(Original_Data[,-1]),N = nrow(Original_Data),
                   Apriori_probs = rep(1/length(All_Models),length(All_Models)),
                   All_Combinations = All_Models,
-                  All_Covariates = colnames(Original_Data)[-1]) |> suppressWarnings() |>
-  suppressMessages()->Results
+                  All_Covariates = colnames(Original_Data)[-1]) |>
+  suppressMessages()->Results#|> suppressWarnings() |>
+  #suppressMessages()
+  #->Results
 
 context_start_file("Checking the modelRobustPoiSub function")
 test_that("type of the Results",{
@@ -141,3 +145,4 @@ test_that("Error on length of r0 or N",{
                                  All_Covariates = colnames(Original_Data)[-1]),
                "r0 or N has a value greater than length one")
 })
+
