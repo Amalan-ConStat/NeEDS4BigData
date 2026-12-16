@@ -250,6 +250,7 @@ jobs:
         run: |
           R CMD check \
           --no-stop-on-test-error \
+          --no-manual \
           NeEDS4BigData_*.tar.gz
 
       - name: Upload check results
