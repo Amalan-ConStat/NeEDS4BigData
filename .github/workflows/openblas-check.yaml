@@ -53,6 +53,9 @@ jobs:
             pango-devel \
             fontconfig-devel \
             freetype-devel \
+            harfbuzz-devel \
+            fribidi-devel \
+            pandoc \
             openblas-devel \
             openblas-serial \
             texlive-scheme-basic
@@ -107,20 +110,98 @@ jobs:
           Rscript -e 'print(RNGkind())'
           Rscript -e 'b <- extSoftVersion()[["BLAS"]]; stopifnot(length(b) == 1L, !is.na(b), grepl("openblas", b, ignore.case = TRUE))'
 
+
       - name: Install R package dependencies
         run: |
-          Rscript -e '
+          Rscript --vanilla -e '
             options(
               repos = c(CRAN = "https://cloud.r-project.org"),
               Ncpus = 2,
-              timeout = 600
+              timeout = 600,
+              warn = 1
             )
+
             install.packages("remotes")
+
             remotes::install_deps(
               pkgdir = ".",
               dependencies = TRUE,
               upgrade = "never"
             )
+
+            Required_Packages <- c(
+              "kableExtra",
+              "rmarkdown",
+              "testthat"
+            )
+
+            Missing_Packages <- Required_Packages[
+              !vapply(Required_Packages, requireNamespace,
+                      logical(1), quietly = TRUE)
+            ]
+
+            if (length(Missing_Packages) > 0) {
+              install.packages(Missing_Packages)
+            }
+
+            Package_Status <- vapply(
+              Required_Packages,
+              requireNamespace,
+              logical(1),
+              quietly = TRUE
+            )
+
+            print(Package_Status)
+
+            if (!all(Package_Status)) {
+              stop(
+                "Missing R packages: ",
+                paste(names(Package_Status)[!Package_Status],
+                      collapse = ", ")
+              )
+            }
+          '
+
+      - name: Verify package dependencies
+        run: |
+          Rscript --vanilla -e '
+            Dependencies <- tools::package_dependencies(
+              packages = "NeEDS4BigData",
+              db = tools::CRAN_package_db(),
+              which = c("Depends","Imports","LinkingTo","Suggests"),
+              recursive = FALSE
+            )
+
+            Description <- read.dcf("DESCRIPTION")
+
+            Fields <- intersect(
+              c("Depends","Imports","LinkingTo","Suggests"),
+              colnames(Description)
+            )
+
+            Required <- unlist(
+              strsplit(Description[1,Fields],",")
+            )
+
+            Required <- trimws(
+              gsub("\\(.*?\\)","",Required)
+            )
+
+            Required <- setdiff(unique(Required),c("R",""))
+
+            Status <- vapply(
+              Required,
+              requireNamespace,
+              logical(1),
+              quietly = TRUE
+            )
+
+            print(data.frame(
+              Package = Required,
+              Available = unname(Status)
+            ))
+
+            stopifnot(all(Status))
           '
 
       - name: Record installed R packages
