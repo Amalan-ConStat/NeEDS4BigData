@@ -37,9 +37,7 @@ modelRobustPoiSub(r0 = r0, rf = rf,
                   Apriori_probs = rep(1/length(All_Models),length(All_Models)),
                   All_Combinations = All_Models,
                   All_Covariates = colnames(Original_Data)[-1]) |>
-  suppressMessages()->Results#|> suppressWarnings() |>
-  #suppressMessages()
-  #->Results
+  suppressWarnings() |> suppressMessages()->Results
 
 context_start_file("Checking the modelRobustPoiSub function")
 test_that("type of the Results",{
