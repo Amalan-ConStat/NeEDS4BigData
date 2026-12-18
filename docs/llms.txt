@@ -1,0 +1,168 @@
+# NeEDS4BigData
+
+[![](http://cranlogs.r-pkg.org/badges/grand-total/NeEDS4BigData?color=green)](https://cran.r-project.org/package=NeEDS4BigData)
+[![](http://cranlogs.r-pkg.org/badges/last-month/NeEDS4BigData?color=green)](https://cran.r-project.org/package=NeEDS4BigData)
+[![](http://cranlogs.r-pkg.org/badges/last-week/NeEDS4BigData?color=green)](https://cran.r-project.org/package=NeEDS4BigData)
+
+[![Project Status: Active - The project has reached a stable, usable
+state and is being actively
+developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
+[![](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
+[![GitHub
+issues](https://img.shields.io/github/issues/Amalan-ConStat/NeEDS4BigData.svg?style=popout)](https://github.com/Amalan-ConStat/NeEDS4BigData/issues)
+
+[![codecov](https://codecov.io/gh/Amalan-ConStat/NeEDS4BigData/graph/badge.svg?token=UHFWYFPDSI)](https://codecov.io/gh/Amalan-ConStat/NeEDS4BigData)
+[![CodeFactor](https://www.codefactor.io/repository/github/Amalan-ConStat/NeEDS4BigData/badge)](https://www.codefactor.io/repository/github/Amalan-ConStat/NeEDS4BigData)
+[![](https://img.shields.io/github/languages/code-size/Amalan-ConStat/NeEDS4BigData.svg)](https://github.com/Amalan-ConStat/NeEDS4BigData)
+
+[![MIT
+license](https://img.shields.io/badge/License-MIT-blue.svg)](https://lbesson.mit-license.org/)
+[![](https://img.shields.io/badge/doi-10.1007/s00362--023--01446--9-green.svg)](https://doi.org/10.1007/s00362-023-01446-9)
+
+*The R package “NeEDS4BigData” provides approaches to implement
+subsampling methods to analyse big data.*
+
+### What is “NeEDS4BigData” an abbreviation for?
+
+*Ne*w *E*xperimental *D*esign based *S*ubsampling methods *for Big
+Data*.
+
+### How to engage with “NeEDS4BigData” the first time ?
+
+``` r
+
+## Installing the package from GitHub
+devtools::install_github("Amalan-ConStat/NeEDS4BigData")
+
+## Installing the package from CRAN
+install.packages("NeEDS4BigData")
+```
+
+### Subsampling Methods
+
+1.  A- and L-optimality based subsampling for GLMs.
+2.  A-optimality based subsampling for Gaussian Linear Models.
+3.  Leverage sampling for GLMs.
+4.  Local case control sampling for logistic regression.
+5.  A-optimality based subsampling under measurement constraints for
+    GLMs.
+6.  Model robust subsampling method for GLMs.
+7.  Subsampling method for GLMs when the model is potentially
+    misspecified.
+
+These seven methods are described in the following articles under the
+topics
+
+1.  Introduction - explains the need for subsampling methods.
+2.  Model based subsampling
+3.  Model robust and misspecification
+4.  Benchmarking Functions
+
+For $`2)`$ we assume the main effects model can describe the data. While
+for $`3)`$ first we consider there are several models that can describe
+the big data, then later we assume the given main effects model is
+misspecified. Under these conditions from $`2)`$ and $`3)`$ we explore
+subsampling for four given big data sets. Further, to explore the
+computation time we ran simulations for the scenarios $`2)`$ and $`3)`$
+where we compare our subsampling functions against full data modelling
+in $`4)`$.
+
+#### Thank You
+
+[![Twitter](https://img.shields.io/twitter/url/https/github.com/Amalan-ConStat/NeEDS4BigData.svg?style=social)](https://twitter.com/intent/tweet?text=Wow:&url=https%3A%2F%2Fgithub.com%2FAmalan-ConStat%2FNeEDS4BigData)
+
+[![](https://img.shields.io/badge/LinkedIn-Amalan%20Mahendran-black.svg?style=flat)](https://www.linkedin.com/in/amalan-mahendran-72b86b37/)
+[![](https://img.shields.io/badge/Research%20Gate-Amalan%20Mahendran-black.svg?style=flat)](https://www.researchgate.net/profile/Amalan_Mahendran)
+
+# Package index
+
+## Big Data
+
+Real world big data
+
+- [`Electric_consumption`](Electric_consumption.md) : Electric
+  consumption data
+- [`One_million_songs`](One_million_songs.md) : One million songs data
+- [`Skin_segmentation`](Skin_segmentation.md) : Skin segmentation data
+
+## Generate Big Data
+
+Simulating big data under different conditions
+
+- [`GenGLMdata()`](GenGLMdata.md) : Generate data for Generalised Linear
+  Models
+- [`GenModelMissGLMdata()`](GenModelMissGLMdata.md) : Generate data for
+  Generalised Linear Models under model misspecification scenario
+
+## Subsampling
+
+Model based Subsampling Algorithms
+
+- [`AoptimalGauLMSub()`](AoptimalGauLMSub.md) : A-optimality criteria
+  based subsampling under Gaussian Linear Models
+- [`LCCsampling()`](LCCsampling.md) : Local case control sampling for
+  logistic regression
+- [`ALoptimalGLMSub()`](ALoptimalGLMSub.md) : A- and L-optimality
+  criteria based subsampling under Generalised Linear Models
+- [`LeverageSampling()`](LeverageSampling.md) : Basic and shrinkage
+  leverage sampling for Generalised Linear Models
+- [`AoptimalMCGLMSub()`](AoptimalMCGLMSub.md) : A-optimality criteria
+  based subsampling under measurement constraints for Generalised Linear
+  Models
+
+## Model Robust Subsampling Algorithm
+
+Subsampling algorithms when a set of models is considered to describe
+the big data
+
+- [`modelRobustLinSub()`](modelRobustLinSub.md) : Model robust optimal
+  subsampling for A- and L- optimality criteria under linear regression
+- [`modelRobustLogSub()`](modelRobustLogSub.md) : Model robust optimal
+  subsampling for A- and L- optimality criteria under logistic
+  regression
+- [`modelRobustPoiSub()`](modelRobustPoiSub.md) : Model robust optimal
+  subsampling for A- and L- optimality criteria under Poisson regression
+
+## Model Misspecified Subsampling
+
+Subsampling algorithms under a potentially misspecified model
+
+- [`modelMissLinSub()`](modelMissLinSub.md) : Subsampling under linear
+  regression for a potentially misspecified model
+- [`modelMissLogSub()`](modelMissLogSub.md) : Subsampling under logistic
+  regression for a potentially misspecified model
+- [`modelMissPoiSub()`](modelMissPoiSub.md) : Subsampling under Poisson
+  regression for a potentially misspecified model
+
+## Supporting Functions
+
+Functions to plot the results from the outputs
+
+- [`plot_Beta()`](plot_Beta.md) : Plotting model parameter outputs after
+  subsampling
+- [`plot_AMSE()`](plot_AMSE.md) : Plotting AMSE outputs for the samples
+  under model misspecification
+
+# Articles
+
+### All vignettes
+
+- [Benchmarking model-based subsampling
+  functions](Benchmark_model_based.md):
+- [Benchmarking potential model-misspecification through subsampling
+  functions](Benchmark_model_misspecification.md):
+- [Benchmarking Model-robust Subsampling
+  Functions](Benchmark_model_robust.md):
+- [Introduction](Introduction.md):
+- [Model based Subsampling for Electric Consumption
+  Data](MB_Linear_Reg_Electricity_Con.md):
+- [Model based Subsampling for Skin Segmentation
+  Data](MB_Logistic_Reg_Skin_Seg.md):
+- [Model based Subsampling for One million songs
+  Data](MB_Poisson_Reg_One_Million_Songs.md):
+- [Model robust and potential model misspecification for Electric
+  Consumption Data](MR_MM_Linear_Reg_Electricity_Con.md):
+- [Model robust and potential model misspecification for Skin
+  Segmentation Data](MR_MM_Logistic_Reg_Skin_Seg.md):
+- [Model robust and potential model misspecification for One Million
+  Songs Data](MR_MM_Poisson_Reg_One_Million_Songs.md):
